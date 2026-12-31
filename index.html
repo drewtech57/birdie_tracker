@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14532d" />
+  <title>Birdie &amp; Eagle Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #d1d5db;
+      --accent: #14532d;
+      --accent-ink: #ffffff;
+      --ok: #166534;
+      --warn: #92400e;
+      --err: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px 16px 40px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.2;
+    }
+
+    .sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 10px 14px;
+      min-height: 44px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      font: inherit;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      min-height: 44px;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      text-align: center;
+      font-weight: 600;
+      background: var(--bg);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .status {
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .status.show { display: block; }
+    .status.ok { background: #dcfce7; color: var(--ok); }
+    .status.warn { background: #fef3c7; color: var(--warn); }
+    .status.err { background: #fee2e2; color: var(--err); }
+
+    .queue-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Birdie &amp; Eagle Tracker</h1>
+        <div class="sub">Sheet ID: 1gkzqJCp8kd7N69vguHK45P4qw8NC26abvUErTe6BjR0</div>
+      </div>
+      <button type="button" id="openSettingsBtn">Settings</button>
+    </header>
+
+    <form class="card" id="entryForm">
+      <div class="field">
+        <label for="dateInput">Date</label>
+        <input type="date" id="dateInput" name="date" required />
+      </div>
+
+      <div class="field">
+        <label for="courseInput">Course</label>
+        <input type="text" id="courseInput" name="course" value="Berkhamsted" required />
+      </div>
+
+      <div class="field">
+        <label for="holeSelect">Hole</label>
+        <select id="holeSelect" name="hole" required></select>
+      </div>
+
+      <div class="field">
+        <label>Indicator</label>
+        <div class="segmented" role="group" aria-label="Birdie or Eagle">
+          <button type="button" class="seg-btn active" data-type="Birdie" id="birdieBtn">Birdie</button>
+          <button type="button" class="seg-btn" data-type="Eagle" id="eagleBtn">Eagle</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="commentInput">Comment</label>
+        <textarea id="commentInput" name="comment" placeholder="Club choice, putt length, wind..."></textarea>
+      </div>
+
+      <button type="submit" class="primary" id="submitBtn">Save to Google Sheet</button>
+      <div class="status" id="statusBox" role="status"></div>
+    </form>
+
+    <div class="card queue-bar">
+      <span id="queueLabel">Offline queue: 0</span>
+      <button type="button" id="flushBtn">Sync Queue</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal">
+      <h2 style="margin: 0 0 10px; font-size: 1.15rem;">Settings</h2>
+      <div class="field">
+        <label for="webhookInput">Apps Script Web App URL (/exec)</label>
+        <input type="url" id="webhookInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        <div class="hint">Stored locally in Chrome on this phone.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="closeSettingsBtn">Cancel</button>
+        <button type="button" class="primary" id="saveSettingsBtn" style="width: auto;">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK_KEY = "golf_tracker_webhook_url";
+    const QUEUE_KEY = "golf_tracker_queue_v1";
+
+    const holeSelect = document.getElementById("holeSelect");
+    for (let h = 1; h <= 18; h++) {
+      const opt = document.createElement("option");
+      opt.value = String(h);
+      opt.textContent = `Hole ${h}`;
+      holeSelect.appendChild(opt);
+    }
+
+    const dateInput = document.getElementById("dateInput");
+    const courseInput = document.getElementById("courseInput");
+    const commentInput = document.getElementById("commentInput");
+    const birdieBtn = document.getElementById("birdieBtn");
+    const eagleBtn = document.getElementById("eagleBtn");
+    const statusBox = document.getElementById("statusBox");
+    const queueLabel = document.getElementById("queueLabel");
+    const submitBtn = document.getElementById("submitBtn");
+
+    let selectedType = "Birdie";
+
+    function todayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function setType(type) {
+      selectedType = type;
+      birdieBtn.classList.toggle("active", type === "Birdie");
+      eagleBtn.classList.toggle("active", type === "Eagle");
+    }
+
+    birdieBtn.addEventListener("click", () => setType("Birdie"));
+    eagleBtn.addEventListener("click", () => setType("Eagle"));
+
+    function showStatus(msg, kind) {
+      statusBox.textContent = msg;
+      statusBox.className = `status show ${kind}`;
+    }
+
+    function loadQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveQueue(q) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+      queueLabel.textContent = `Offline queue: ${q.length}`;
+    }
+
+    function getWebhook() {
+      return (localStorage.getItem(WEBHOOK_KEY) || "").trim();
+    }
+
+    async function sendEntry(entry) {
+      const url = getWebhook();
+      if (!url) throw new Error("No Apps Script URL configured in Settings.");
+
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(entry)
+      });
+    }
+
+    async function flushQueue() {
+      const q = loadQueue();
+      if (!q.length) {
+        showStatus("Queue is already empty.", "ok");
+        return;
+      }
+      if (!getWebhook()) {
+        showStatus("Add your Apps Script URL in Settings first.", "warn");
+        return;
+      }
+
+      const remaining = [];
+      let sent = 0;
+      for (const item of q) {
+        try {
+          await sendEntry(item);
+          sent++;
+        } catch {
+          remaining.push(item);
+        }
+      }
+      saveQueue(remaining);
+      if (remaining.length === 0) {
+        showStatus(`Synced ${sent} queued entry(s) to Google Sheets.`, "ok");
+      } else {
+        showStatus(`Synced ${sent}, ${remaining.length} still queued.`, "warn");
+      }
+    }
+
+    document.getElementById("entryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const entry = {
+        entryId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        date: dateInput.value,
+        course: courseInput.value.trim() || "Berkhamsted",
+        hole: Number(holeSelect.value),
+        type: selectedType,
+        comment: commentInput.value.trim()
+      };
+
+      submitBtn.disabled = true;
+      try {
+        await sendEntry(entry);
+        commentInput.value = "";
+        setType("Birdie");
+        showStatus(`Sent ${entry.type} on Hole ${entry.hole} (${entry.course}).`, "ok");
+      } catch (err) {
+        const q = loadQueue();
+        q.push(entry);
+        saveQueue(q);
+        commentInput.value = "";
+        setType("Birdie");
+        showStatus(`Saved offline (${err.message}). Will sync later.`, "warn");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("flushBtn").addEventListener("click", flushQueue);
+
+    const modal = document.getElementById("settingsModal");
+    const webhookInput = document.getElementById("webhookInput");
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      webhookInput.value = getWebhook();
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      localStorage.setItem(WEBHOOK_KEY, webhookInput.value.trim());
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      showStatus("Settings saved.", "ok");
+    });
+
+    dateInput.value = todayISO();
+    saveQueue(loadQueue());
+  </script>
+</body>
+</html>
