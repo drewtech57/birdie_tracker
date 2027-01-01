@@ -127,6 +127,62 @@
       border-color: var(--accent);
     }
 
+    .tee-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tee-tile {
+      min-height: 48px;
+      font-weight: 700;
+      border-width: 2px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+    }
+
+    .tee-tile[data-tee="Black"] {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .tee-tile[data-tee="White"] {
+      background: #ffffff;
+      color: #111827;
+      border-color: #9ca3af;
+    }
+
+    .tee-tile[data-tee="Yellow"] {
+      background: #facc15;
+      color: #111827;
+      border-color: #ca8a04;
+    }
+
+    .tee-tile[data-tee="Red"] {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+
+    .tee-tile[data-tee="Blue"] {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .tee-tile[data-tee="Other"] {
+      background: #9ca3af;
+      color: #111827;
+      border-color: #6b7280;
+    }
+
+    .tee-tile.active {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+
     .status {
       font-size: 0.9rem;
       padding: 10px 12px;
@@ -206,6 +262,18 @@
       </div>
 
       <div class="field">
+        <label>Tee</label>
+        <div class="tee-grid" role="group" aria-label="Tee colour">
+          <button type="button" class="tee-tile" data-tee="Black">Black</button>
+          <button type="button" class="tee-tile" data-tee="White">White</button>
+          <button type="button" class="tee-tile active" data-tee="Yellow">Yellow</button>
+          <button type="button" class="tee-tile" data-tee="Red">Red</button>
+          <button type="button" class="tee-tile" data-tee="Blue">Blue</button>
+          <button type="button" class="tee-tile" data-tee="Other">Other</button>
+        </div>
+      </div>
+
+      <div class="field">
         <label for="holeSelect">Hole</label>
         <select id="holeSelect" name="hole" required></select>
       </div>
@@ -265,11 +333,13 @@
     const commentInput = document.getElementById("commentInput");
     const birdieBtn = document.getElementById("birdieBtn");
     const eagleBtn = document.getElementById("eagleBtn");
+    const teeTiles = Array.from(document.querySelectorAll(".tee-tile"));
     const statusBox = document.getElementById("statusBox");
     const queueLabel = document.getElementById("queueLabel");
     const submitBtn = document.getElementById("submitBtn");
 
     let selectedType = "Birdie";
+    let selectedTee = "Yellow";
 
     function todayISO() {
       const now = new Date();
@@ -284,8 +354,18 @@
       eagleBtn.classList.toggle("active", type === "Eagle");
     }
 
+    function setTee(tee) {
+      selectedTee = tee;
+      teeTiles.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tee === tee);
+      });
+    }
+
     birdieBtn.addEventListener("click", () => setType("Birdie"));
     eagleBtn.addEventListener("click", () => setType("Eagle"));
+    teeTiles.forEach((btn) => {
+      btn.addEventListener("click", () => setTee(btn.dataset.tee));
+    });
 
     function showStatus(msg, kind) {
       statusBox.textContent = msg;
@@ -356,6 +436,7 @@
         entryId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
         date: dateInput.value,
         course: courseInput.value.trim() || "Berkhamsted",
+        tee: selectedTee,
         hole: Number(holeSelect.value),
         type: selectedType,
         comment: commentInput.value.trim()
@@ -366,7 +447,7 @@
         await sendEntry(entry);
         commentInput.value = "";
         setType("Birdie");
-        showStatus(`Sent ${entry.type} on Hole ${entry.hole} (${entry.course}).`, "ok");
+        showStatus(`Sent ${entry.type} on Hole ${entry.hole} (${entry.course}, ${entry.tee} tees).`, "ok");
       } catch (err) {
         const q = loadQueue();
         q.push(entry);
